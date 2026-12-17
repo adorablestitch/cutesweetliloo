@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Hey</title>
+  <meta name="theme-color" content="#17131c">
+  <meta name="robots" content="noindex">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+
+  <style>
+
+    .s2 > * { animation: none; }
+    .s2 { gap: 0; }
+
+    .s2 .panels { max-width: 46ch; }
+
+    .s2 .question {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: clamp(1.7rem, 1.2rem + 3.2vw, 3rem);
+      line-height: 1.2;
+      color: var(--ink);
+      margin: 0;
+      text-wrap: balance;
+    }
+
+    .s2 .setup { color: var(--ink-dim); margin-bottom: .15em; }
+    .s2 .punch {
+      font-family: var(--serif);
+      font-size: clamp(1.5rem, 1.15rem + 2.2vw, 2.4rem);
+      line-height: 1.25;
+      color: var(--ink);
+      margin: 0;
+      text-wrap: balance;
+    }
+
+    .s2 .closer { color: var(--accent-warm); }
+
+    .s2 .cta { margin-top: 1.2rem; }
+  </style>
+</head>
+<body data-stage="2">
+
+  <main class="stage s2">
+    <div class="panels">
+
+      <section class="panel" id="panelA">
+        <p class="lead muted beat" id="a1">You might be wondering&hellip;</p>
+
+        <p class="question beat" id="a2">
+          Why did this idiot make an entire website for me?
+        </p>
+
+        <div class="beat cta" id="a3">
+          <button class="btn" id="goodQ">Good question &rarr;</button>
+        </div>
+      </section>
+
+      <section class="panel" id="panelB">
+        <div class="beat" id="b1">
+          <p class="lead setup">Because apparently,</p>
+          <p class="punch">a normal message wasn&rsquo;t enough.</p>
+        </div>
+
+        <p class="lead closer beat" id="b2">
+          And I wanted to make something that was a little more for you.
+        </p>
+
+        <div class="beat cta" id="b3">
+          <button class="btn btn--solid" data-next>Okay, continue &rarr;</button>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <nav class="progress" aria-label="Progress"></nav>
+
+  <script defer src="js/main.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var t = function (ms) { return reduced ? Math.round(ms * 0.35) : ms; };
+
+      var show = function (id) { document.getElementById(id).classList.add('show'); };
+      var panelA = document.getElementById('panelA');
+      var panelB = document.getElementById('panelB');
+
+      panelA.classList.add('on');
+      setTimeout(function () { show('a1'); }, t(500));
+      setTimeout(function () { show('a2'); }, t(1500));
+      setTimeout(function () { show('a3'); }, t(2900));
+
+      document.getElementById('goodQ').addEventListener('click', function () {
+        panelA.classList.remove('on');
+
+        setTimeout(function () { panelB.classList.add('on'); show('b1'); }, t(750));
+        setTimeout(function () { show('b2'); },                             t(2600));
+        setTimeout(function () { show('b3'); },                             t(4000));
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Hey</title>
+  <meta name="theme-color" content="#17131c">
+  <meta name="robots" content="noindex">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+
+  <style>
+
+    .s4 > * { animation: none; }
+    .s4 { gap: 0; }
+    .s4 .panels { max-width: 44rem; }
+
+    .s4 .title {
+      font-family: var(--serif);
+      font-size: clamp(2rem, 1.5rem + 3.2vw, 3.2rem);
+      line-height: 1.15;
+      margin: 0;
+      text-wrap: balance;
+    }
+    .s4 .sub { color: var(--accent-warm); }
+
+    .quiz {
+      width: 100%;
+
+      min-height: 22rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(1.25rem, 3vw, 1.75rem);
+      transition: opacity .45s var(--ease);
+    }
+    .quiz.fading { opacity: 0; }
+
+    .quiz__count {
+      font-size: .72rem;
+      letter-spacing: .3em;
+      color: var(--accent);
+      margin: 0;
+    }
+
+    .quiz__q {
+      font-family: var(--serif);
+      font-size: clamp(1.55rem, 1.2rem + 2.4vw, 2.5rem);
+      line-height: 1.2;
+      margin: 0;
+      text-wrap: balance;
+    }
+
+    .options {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: .7rem;
+      width: 100%;
+    }
+    .choice {
+      flex: 1 1 auto;
+      min-width: 11rem;
+      max-width: 20rem;
+      min-height: 52px;
+      padding: .9em 1.4em;
+      border: 1px solid rgba(255, 255, 255, .14);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, .03);
+      color: var(--ink);
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background .35s var(--ease), border-color .35s var(--ease),
+                  transform .35s var(--ease), opacity .45s var(--ease);
+    }
+    .choice:hover, .choice:focus-visible {
+      background: rgba(229, 164, 147, .1);
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .choice.picked {
+      border-color: var(--accent);
+      background: rgba(229, 164, 147, .14);
+      transform: none;
+    }
+    .choice.faded { opacity: .28; pointer-events: none; }
+    .choice[disabled] { cursor: default; transform: none; }
+
+    .reply {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: clamp(1.15rem, 1.05rem + .9vw, 1.5rem);
+      line-height: 1.45;
+      color: var(--accent-warm);
+      margin: 0;
+      max-width: 34ch;
+      text-wrap: balance;
+    }
+  </style>
+</head>
+<body data-stage="4">
+
+  <main class="stage s4">
+    <div class="panels">
+
+      <section class="panel" id="intro">
+        <h2 class="title beat" id="i1">Okay, let&rsquo;s test something.</h2>
+        <p class="lead sub beat" id="i2">How well do you think I know you?</p>
+      </section>
+
+      <section class="panel" id="quizPanel">
+        <div class="quiz" id="quiz"></div>
+      </section>
+
+    </div>
+  </main>
+
+  <nav class="progress" aria-label="Progress"></nav>
+
+  <script defer src="js/main.js"></script>
+  <script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var QUIZ = [
+      {
+        q: 'What’s your favorite flower?',
+        options: [
+          { label: 'Rose',   reply: 'Oh, I thought it’s Orchid, cuz its a flower with one of your favorite colors.' },
+          { label: 'Orchid',  reply: "Yeah I knew it. It's my favorite too." },
+          { label: 'Lotus', reply: 'Oh, I thought it’s Orchid, cuz its a flower with one of your favorite colors.' }
+        ]
+      },
+      {
+        q: 'What would you choose: Beach or Mountain?',
+        options: [
+          { label: 'Beach',    reply: 'Yeah, nice. But I thought it’s mountain, I need to do more research.' },
+          { label: 'Mountain', reply: 'Yeah, me too. Let’s plan to visit sometime?' }
+        ]
+      },
+      {
+        q: 'Which one sounds more like you?',
+        options: [
+          { label: 'Beauty with brains', reply: 'Yeah, I know. That’s why you’re talking with me.' },
+          { label: 'Pretty princess',    reply: 'I agree. But beauty with brains suits you more.' }
+        ]
+      }
+    ];
+
+    var box       = document.getElementById('quiz');
+    var intro     = document.getElementById('intro');
+    var quizPanel = document.getElementById('quizPanel');
+    var at        = 0;
+
+    function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+    function el(tag, cls, text) {
+      var n = document.createElement(tag);
+      if (cls)  n.className = cls;
+      if (text) n.textContent = text;
+      return n;
+    }
+
+    function swap(build) {
+      box.classList.add('fading');
+      setTimeout(function () {
+        box.innerHTML = '';
+        build();
+        box.classList.remove('fading');
+      }, 450);
+    }
+
+    function askQuestion() {
+      var item = QUIZ[at];
+
+      box.appendChild(el('p',  'quiz__count', pad(at + 1) + ' / ' + pad(QUIZ.length)));
+      box.appendChild(el('h3', 'quiz__q',     item.q));
+
+      var opts = el('div', 'options');
+      item.options.forEach(function (opt) {
+        var b = el('button', 'choice', opt.label);
+        b.type = 'button';
+        b.addEventListener('click', function () { answer(opts, b, opt); });
+        opts.appendChild(b);
+      });
+      box.appendChild(opts);
+    }
+
+    function answer(opts, picked, opt) {
+      Array.prototype.forEach.call(opts.children, function (b) {
+        b.disabled = true;
+        b.classList.add(b === picked ? 'picked' : 'faded');
+      });
+
+      var reply = el('p', 'reply beat', opt.reply);
+      box.appendChild(reply);
+
+      var last = (at === QUIZ.length - 1);
+      var next = el('button', 'btn' + (last ? ' btn--solid' : ''),
+                    last ? 'Tell me more →' : 'Next →');
+      next.type = 'button';
+
+      var wrap = el('div', 'beat');
+      wrap.appendChild(next);
+      box.appendChild(wrap);
+
+      next.addEventListener('click', function () {
+        if (last) { Gate.advance(4); return; }
+        at++;
+        swap(askQuestion);
+      });
+
+      setTimeout(function () { reply.classList.add('show'); },  300);
+      setTimeout(function () { wrap.classList.add('show');  }, 1900);
+    }
+
+    intro.classList.add('on');
+    setTimeout(function () { document.getElementById('i1').classList.add('show'); },  500);
+    setTimeout(function () { document.getElementById('i2').classList.add('show'); }, 2000);
+    setTimeout(function () { intro.classList.remove('on'); },                        5200);
+    setTimeout(function () {
+      quizPanel.classList.add('on');
+      askQuestion();
+    }, 6000);
+  });
+  </script>
+</body>
+</html>

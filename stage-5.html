@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Hey</title>
+  <meta name="theme-color" content="#08070c">
+  <meta name="robots" content="noindex">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+
+  <style>
+
+    body.s5-body { background: #08070c; }
+
+    body.s5-body::before { opacity: .25; }
+
+    #stars {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      display: block;
+    }
+
+    .s5 > * { animation: none; }
+    .s5 {
+      gap: 0;
+      justify-content: center;
+      padding-block: calc(var(--pad) + 3rem);
+    }
+
+    .s5 .intro {
+      color: var(--ink-dim);
+      font-size: clamp(.95rem, .9rem + .4vw, 1.1rem);
+      margin: 0 0 clamp(2.5rem, 7vw, 4rem);
+      max-width: 34ch;
+    }
+
+    .lines {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(1.6rem, 4.5vw, 2.4rem);
+      max-width: 24ch;
+      margin-inline: auto;
+    }
+
+    .say {
+      opacity: 0;
+      transition: opacity 2.4s var(--ease);
+      font-family: var(--serif);
+      font-size: clamp(1.5rem, 1.2rem + 2.2vw, 2.4rem);
+      line-height: 1.35;
+      color: var(--ink);
+      margin: 0;
+      text-wrap: balance;
+    }
+    .say.show { opacity: 1; }
+
+    .say--breath {
+      color: var(--ink-dim);
+      font-size: clamp(1.2rem, 1.05rem + 1.2vw, 1.7rem);
+      font-style: italic;
+    }
+
+    .say--last { color: var(--accent-warm); }
+
+    .s5 .cta {
+      margin-top: clamp(3rem, 8vw, 4.5rem);
+      opacity: 0;
+      transition: opacity 2s var(--ease);
+    }
+    .s5 .cta.show { opacity: 1; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .say, .s5 .cta { transition: opacity .01ms; }
+    }
+  </style>
+</head>
+<body class="s5-body" data-stage="5">
+
+  <canvas id="stars" aria-hidden="true"></canvas>
+
+  <main class="stage s5">
+
+    <p class="intro say" id="intro">There are a few things I haven&rsquo;t really said.</p>
+
+    <div class="lines">
+      <p class="say"              id="l1">I really really like talking to you.</p>
+      <p class="say"              id="l2">I like how comfortable it feels.</p>
+      <p class="say"              id="l3">I wait for your messages sometimes.</p>
+      <p class="say say--breath"  id="l4">And yeah&hellip;</p>
+      <p class="say say--last"    id="l5">I know you feel the same&hellip;..</p>
+    </div>
+
+    <div class="cta" id="cta">
+      <button class="btn" data-next>One more thing &rarr;</button>
+    </div>
+
+  </main>
+
+  <nav class="progress" aria-label="Progress"></nav>
+
+  <script defer src="js/main.js"></script>
+  <script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    (function () {
+      var canvas = document.getElementById('stars');
+      var ctx    = canvas.getContext('2d');
+      var stars  = [];
+      var dpr    = Math.min(window.devicePixelRatio || 1, 2);
+      var w = 0, h = 0;
+
+      function seed() {
+        var count = Math.min(180, Math.round((w * h) / 9000));
+        stars = [];
+        for (var i = 0; i < count; i++) {
+          stars.push({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            r: Math.random() * 1.1 + 0.35,
+            base: Math.random() * 0.5 + 0.18,
+            phase: Math.random() * Math.PI * 2,
+            speed: Math.random() * 0.5 + 0.18,
+
+            warm: Math.random() < 0.22
+          });
+        }
+      }
+
+      function resize() {
+        w = window.innerWidth;
+        h = window.innerHeight;
+        canvas.width  = w * dpr;
+        canvas.height = h * dpr;
+        canvas.style.width  = w + 'px';
+        canvas.style.height = h + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        seed();
+      }
+
+      function draw(t) {
+        ctx.clearRect(0, 0, w, h);
+        for (var i = 0; i < stars.length; i++) {
+          var s = stars[i];
+
+          var a = reduced ? s.base
+                          : s.base * (0.55 + 0.45 * Math.sin(t * 0.001 * s.speed + s.phase));
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = s.warm
+            ? 'rgba(233, 200, 176, ' + a + ')'
+            : 'rgba(255, 255, 255, ' + a + ')';
+          ctx.fill();
+        }
+      }
+
+      var timer;
+      window.addEventListener('resize', function () {
+        clearTimeout(timer);
+        timer = setTimeout(resize, 200);
+      });
+
+      resize();
+
+      if (reduced) {
+        draw(0);
+      } else {
+        (function loop(t) { draw(t); requestAnimationFrame(loop); })(0);
+      }
+    })();
+
+    var beats = [
+      ['intro',  1200],
+      ['l1',     4200],
+      ['l2',     8200],
+      ['l3',    12200],
+      ['l4',    16400],
+      ['l5',    19800],
+      ['cta',   23500]
+    ];
+
+    beats.forEach(function (b) {
+      setTimeout(function () {
+        var el = document.getElementById(b[0]);
+        el.classList.add('show');
+
+        var r = el.getBoundingClientRect();
+        var vh = window.innerHeight || document.documentElement.clientHeight;
+        if (r.top < 0 || r.bottom > vh) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }, b[1]);
+    });
+  });
+  </script>
+</body>
+</html>

@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Hey</title>
+  <meta name="theme-color" content="#08070c">
+  <meta name="robots" content="noindex">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+
+  <style>
+
+    body.s6-body {
+      background: #08070c;
+      transition: background 6s var(--ease);
+    }
+    body.s6-body::before {
+      opacity: .2;
+      transition: opacity 6s var(--ease);
+    }
+
+    body.s6-body.warming            { background: #110d16; }
+    body.s6-body.warming::before    { opacity: .6; }
+    body.s6-body.lit                { background: var(--bg); }
+    body.s6-body.lit::before        { opacity: 1; }
+
+    .s6 > * { animation: none; }
+    .s6 { gap: 0; }
+    .s6 .panels { max-width: 40rem; }
+
+    .build {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(1.5rem, 4vw, 2.2rem);
+      width: 100%;
+    }
+
+    .step {
+      opacity: 0;
+      transition: opacity 1.6s var(--ease);
+      font-family: var(--serif);
+      font-size: clamp(1.45rem, 1.2rem + 2vw, 2.2rem);
+      line-height: 1.3;
+      margin: 0;
+      max-width: 24ch;
+      text-wrap: balance;
+    }
+    .step.show { opacity: 1; }
+
+    .weigh {
+      display: flex;
+      flex-direction: column;
+      gap: .5rem;
+      align-items: center;
+    }
+    .step--weigh {
+      font-style: italic;
+      color: var(--ink-dim);
+      font-size: clamp(1.25rem, 1.1rem + 1.4vw, 1.75rem);
+    }
+    .step--weigh.step--more { color: var(--accent-cool); }
+
+    .step--warm { color: var(--ink); font-size: clamp(1.6rem, 1.3rem + 2.4vw, 2.5rem); }
+
+    .s6 .name {
+      font-family: var(--serif);
+      font-size: clamp(2.4rem, 1.7rem + 5vw, 4.5rem);
+      line-height: 1.15;
+      color: var(--accent-warm);
+      margin: 0;
+      text-wrap: balance;
+    }
+    .s6 .cta { margin-top: clamp(2.5rem, 7vw, 3.5rem); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .step { transition: opacity .01ms; }
+      body.s6-body, body.s6-body::before { transition: none; }
+    }
+  </style>
+</head>
+<body class="s6-body" data-stage="6">
+
+  <main class="stage s6">
+    <div class="panels">
+
+      <section class="panel" id="panelA">
+        <div class="build">
+          <p class="step" id="s1">I don&rsquo;t know what we&rsquo;re going to call this.</p>
+
+          <div class="weigh">
+            <p class="step step--weigh" id="s2">Partners?</p>
+            <p class="step step--weigh step--more" id="s3">Soulmates?</p>
+          </div>
+
+          <p class="step" id="s4">Whatever happens next&hellip;</p>
+          <p class="step step--warm" id="s5">I&rsquo;m really glad I met you.</p>
+          <p class="step step--warm" id="s6">And I&rsquo;d like to see where this goes.</p>
+        </div>
+      </section>
+
+      <section class="panel" id="panelB">
+        <h2 class="name beat" id="s7">So, my dear Lilooo&hellip;</h2>
+        <div class="beat cta" id="cta">
+          <button class="btn btn--solid" data-next>I have a question &rarr;</button>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <nav class="progress" aria-label="Progress"></nav>
+
+  <script defer src="js/main.js"></script>
+  <script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var body   = document.body;
+    var panelA = document.getElementById('panelA');
+    var panelB = document.getElementById('panelB');
+
+    function show(id) {
+      var el = document.getElementById(id);
+      el.classList.add('show');
+
+      var r  = el.getBoundingClientRect();
+      var vh = window.innerHeight || document.documentElement.clientHeight;
+      if (r.top < 0 || r.bottom > vh) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    panelA.classList.add('on');
+
+    var beats = [
+      ['s1',  1200],
+      ['s2',  4200],
+      ['s3',  6100],
+      ['s4',  9200],
+      ['s5', 12300],
+      ['s6', 15400]
+    ];
+    beats.forEach(function (b) {
+      setTimeout(function () { show(b[0]); }, b[1]);
+    });
+
+    setTimeout(function () { body.classList.add('warming'); },  9000);
+    setTimeout(function () { body.classList.add('lit');     }, 15000);
+
+    setTimeout(function () {
+      panelA.classList.remove('on');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }, 19000);
+
+    setTimeout(function () {
+      panelB.classList.add('on');
+      document.getElementById('s7').classList.add('show');
+    }, 20200);
+
+    setTimeout(function () {
+      document.getElementById('cta').classList.add('show');
+    }, 22800);
+  });
+  </script>
+</body>
+</html>

@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Hey</title>
+  <meta name="theme-color" content="#17131c">
+  <meta name="robots" content="noindex">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+
+  <style>
+
+    .s8 > * { animation: none; }
+    .s8 { gap: 0; }
+    .s8 .panels { max-width: 40rem; }
+
+    .bit {
+      opacity: 0;
+      transition: opacity .8s var(--ease), transform .8s var(--ease);
+      transform: translateY(8px);
+      margin: 0;
+      text-wrap: balance;
+    }
+    .bit.show { opacity: 1; transform: none; }
+
+    .s8 .wait {
+      font-family: var(--serif);
+      font-size: clamp(2.6rem, 1.9rem + 5.5vw, 5rem);
+      line-height: 1.05;
+    }
+    .s8 .punch {
+      font-size: clamp(1.6rem, 1.3rem + 2.4vw, 2.6rem);
+      font-weight: 400;
+      line-height: 1.25;
+    }
+    .s8 .aside { color: var(--ink-mid); }
+
+    .expect {
+      display: flex;
+      flex-direction: column;
+      gap: .85rem;
+      align-items: center;
+    }
+    .expect .bit {
+      font-size: clamp(1.3rem, 1.1rem + 1.6vw, 1.9rem);
+      color: var(--ink-mid);
+    }
+
+    .s8 .but { color: var(--ink-dim); font-size: clamp(1.2rem, 1.1rem + 1vw, 1.6rem); }
+    .s8 .excuse {
+      font-size: clamp(1.7rem, 1.35rem + 2.6vw, 2.8rem);
+      color: var(--accent-warm);
+      line-height: 1.25;
+    }
+
+    .s8 .settle { font-size: clamp(1.2rem, 1.1rem + 1vw, 1.55rem); color: var(--ink-mid); max-width: 30ch; }
+    .s8 .honest {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: clamp(1.35rem, 1.15rem + 1.6vw, 2rem);
+      color: var(--ink);
+      max-width: 28ch;
+    }
+
+    .version {
+      display: inline-flex;
+      align-items: center;
+      gap: .6rem;
+      padding: .5rem 1.1rem;
+      border: 1px solid var(--ring);
+      border-radius: 999px;
+      font-size: .8rem;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(229, 164, 147, .07);
+    }
+    .version b { font-weight: 500; letter-spacing: .1em; }
+
+    .s8 .notes { color: var(--ink-dim); font-size: .95rem; max-width: 34ch; }
+
+    .s8 .thanks {
+      font-family: var(--serif);
+      font-size: clamp(1.8rem, 1.4rem + 3vw, 3rem);
+      color: var(--accent-warm);
+      line-height: 1.2;
+      margin-top: .5rem;
+    }
+
+    .s8 .stack { gap: clamp(1.1rem, 3vw, 1.6rem); }
+  </style>
+</head>
+<body data-stage="8">
+
+  <main class="stage s8">
+    <div class="panels">
+
+      <section class="panel" id="p1">
+        <div class="stack">
+          <p class="bit wait"  id="w1">Wait&hellip;</p>
+          <p class="bit punch" id="w2">That&rsquo;s it. &#128514;</p>
+          <p class="bit lead aside" id="w3">I know you were expecting more.</p>
+        </div>
+      </section>
+
+      <section class="panel" id="p2">
+        <div class="expect">
+          <p class="bit" id="e1">A bigger ending.</p>
+          <p class="bit" id="e2">Some crazy animation.</p>
+          <p class="bit" id="e3">Maybe fireworks.</p>
+          <p class="bit" id="e4">Maybe a helicopter. &#128745;</p>
+        </div>
+      </section>
+
+      <section class="panel" id="p3">
+        <div class="stack">
+          <p class="bit but"    id="x1">But&hellip;</p>
+          <p class="bit excuse" id="x2">I don't wanna overwhelm you &#128557;</p>
+        </div>
+      </section>
+
+      <section class="panel" id="p4">
+        <div class="stack">
+          <p class="bit settle" id="s1">So for now, you&rsquo;ll have to settle for this little website.</p>
+          <p class="bit honest" id="s2">It&rsquo;s not perfect, but neither was the plan.</p>
+          <p class="bit settle" id="s3">Next time, maybe I&rsquo;ll make something even better.</p>
+        </div>
+      </section>
+
+      <section class="panel" id="p5">
+        <div class="stack">
+          <p class="bit lead aside" id="f1">Until then&hellip;</p>
+          <p class="bit" id="f2"><span class="version">consider this <b>Version 1.0</b></span></p>
+          <p class="bit notes" id="f3">Updates may or may not arrive depending on how much you love me :)</p>
+          <p class="bit thanks" id="f4">Thanks for visiting, babe</p>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <nav class="progress" aria-label="Progress"></nav>
+
+  <script defer src="js/main.js"></script>
+  <script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var current = null;
+
+    function panel(id) {
+      if (current) current.classList.remove('on');
+      current = document.getElementById(id);
+      current.classList.add('on');
+    }
+    function show(id) { document.getElementById(id).classList.add('show'); }
+
+    var seq = [
+      [  500, function () { panel('p1'); show('w1'); }],
+      [ 1400, function () { show('w2'); }],
+      [ 1900, function () { show('w3'); }],
+
+      [ 2600, function () { panel('p2'); show('e1'); }],
+      [  700, function () { show('e2'); }],
+      [  700, function () { show('e3'); }],
+      [  700, function () { show('e4'); }],
+
+      [ 2500, function () { panel('p3'); show('x1'); }],
+      [ 1800, function () { show('x2'); }],
+
+      [ 3200, function () { panel('p4'); show('s1'); }],
+      [ 2100, function () { show('s2'); }],
+      [ 2300, function () { show('s3'); }],
+
+      [ 3000, function () { panel('p5'); show('f1'); }],
+      [ 1600, function () { show('f2'); }],
+      [ 1800, function () { show('f3'); }],
+      [ 2200, function () { show('f4'); }]
+    ];
+
+    var at = 0;
+    (function step() {
+      if (at >= seq.length) return;
+      var s = seq[at++];
+      setTimeout(function () { s[1](); step(); }, s[0]);
+    })();
+  });
+  </script>
+</body>
+</html>

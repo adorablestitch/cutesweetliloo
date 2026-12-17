@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Hey</title>
+  <meta name="theme-color" content="#17131c">
+  <meta name="robots" content="noindex">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+
+  <style>
+
+    .s7 > * { animation: none; }
+    .s7 { gap: 0; }
+    .s7 .panels { max-width: 44rem; }
+
+    .ask {
+      font-family: var(--serif);
+      font-size: clamp(2.8rem, 1.8rem + 8vw, 6.5rem);
+      line-height: 1.05;
+      letter-spacing: -.01em;
+      margin: 0;
+      text-wrap: balance;
+    }
+
+    .s7 .choices {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1rem;
+      margin-top: clamp(2.5rem, 7vw, 3.5rem);
+    }
+    .s7 .choices .btn { min-width: 9rem; }
+
+    .fair {
+      font-family: var(--serif);
+      font-size: clamp(2rem, 1.5rem + 3.5vw, 3.4rem);
+      line-height: 1.15;
+      margin: 0;
+      text-wrap: balance;
+    }
+    .s7 .after {
+      color: var(--ink-mid);
+      max-width: 32ch;
+      margin: 0;
+    }
+
+    .s7 .knowing {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: clamp(1.15rem, 1.05rem + .9vw, 1.5rem);
+      color: var(--accent-warm);
+      max-width: 32ch;
+      margin: 0;
+    }
+
+    #motes {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      display: block;
+      opacity: 0;
+      transition: opacity 2.5s var(--ease);
+    }
+    #motes.on { opacity: 1; }
+
+    body.bloom { background: #1d1420; transition: background 3s var(--ease); }
+    body.bloom::before {
+      background:
+        radial-gradient(70vmax 70vmax at 50% 55%, rgba(229,164,147,.30), transparent 62%),
+        radial-gradient(60vmax 60vmax at 15% 15%, rgba(217,191,160,.20), transparent 60%),
+        radial-gradient(60vmax 60vmax at 85% 85%, rgba(195,164,200,.20), transparent 60%);
+      transition: background 3s var(--ease);
+    }
+
+    .ring {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      width: 40vmax;
+      height: 40vmax;
+      margin: -20vmax 0 0 -20vmax;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0;
+      background: radial-gradient(circle, rgba(229,164,147,.42) 0%, rgba(229,164,147,0) 68%);
+    }
+    .ring.go { animation: bloom 2.6s var(--ease) forwards; }
+    @keyframes bloom {
+      0%   { opacity: 0;   transform: scale(.1); }
+      22%  { opacity: 1; }
+      100% { opacity: 0;   transform: scale(3.4); }
+    }
+
+    .done {
+      font-family: var(--serif);
+      font-size: clamp(2rem, 1.4rem + 4.4vw, 4rem);
+      line-height: 1.18;
+      color: var(--ink);
+      margin: 0;
+      max-width: 20ch;
+      text-wrap: balance;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ring.go { animation: none; opacity: 0; }
+    }
+  </style>
+</head>
+<body data-stage="7">
+
+  <canvas id="motes" aria-hidden="true"></canvas>
+  <div class="ring" id="ring" aria-hidden="true"></div>
+
+  <main class="stage s7">
+    <div class="panels">
+
+      <section class="panel" id="panelAsk">
+        <h1 class="ask beat" id="q">Can we watch a thousand sunsets together?</h1>
+        <div class="choices beat" id="choices">
+          <button class="btn btn--solid" type="button" id="yes">Yes</button>
+          <button class="btn"            type="button" id="maybe">Maybe&hellip;</button>
+        </div>
+      </section>
+
+      <section class="panel" id="panelMaybe">
+        <p class="fair beat" id="m1">Fair enough.</p>
+        <p class="lead after beat" id="m2">I wasn&rsquo;t expecting an answer immediately anyway.</p>
+        <p class="knowing beat" id="m3">But I know what you are thinking.</p>
+
+        <div class="beat cta" id="mNext">
+          <button class="btn" data-next>soo&hellip;</button>
+        </div>
+      </section>
+
+      <section class="panel" id="panelYes">
+        <p class="done beat" id="y1">Then I guess this website did its job.</p>
+
+        <div class="beat cta" id="yNext">
+          <button class="btn" data-next>soo&hellip;</button>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <nav class="progress" aria-label="Progress"></nav>
+
+  <script defer src="js/main.js"></script>
+  <script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    var panelAsk   = document.getElementById('panelAsk');
+    var panelMaybe = document.getElementById('panelMaybe');
+    var panelYes   = document.getElementById('panelYes');
+
+    function show(id) { document.getElementById(id).classList.add('show'); }
+
+    panelAsk.classList.add('on');
+    setTimeout(function () { show('q');       },  700);
+    setTimeout(function () { show('choices'); }, 2600);
+
+    function startMotes() {
+      var canvas = document.getElementById('motes');
+      var ctx    = canvas.getContext('2d');
+      var dpr    = Math.min(window.devicePixelRatio || 1, 2);
+      var w = 0, h = 0, motes = [];
+
+      function sprite(rgb) {
+        var c = document.createElement('canvas');
+        c.width = c.height = 64;
+        var g = c.getContext('2d');
+        var grd = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+        grd.addColorStop(0, 'rgba(' + rgb + ',.85)');
+        grd.addColorStop(1, 'rgba(' + rgb + ',0)');
+        g.fillStyle = grd;
+        g.fillRect(0, 0, 64, 64);
+        return c;
+      }
+      var sprites = [
+        sprite('236,190,170'),
+        sprite('223,201,170'),
+        sprite('245,238,232')
+      ];
+
+      function spawn(atBottom) {
+        return {
+          x: Math.random() * w,
+          y: atBottom ? h + Math.random() * 60 : Math.random() * h,
+          r: Math.random() * 22 + 7,
+          vy: Math.random() * 0.32 + 0.11,
+          sway: Math.random() * 0.5 + 0.15,
+          phase: Math.random() * Math.PI * 2,
+          alpha: Math.random() * 0.4 + 0.18,
+          sprite: sprites[(Math.random() * sprites.length) | 0]
+        };
+      }
+
+      function resize() {
+        w = window.innerWidth;
+        h = window.innerHeight;
+        canvas.width  = w * dpr;
+        canvas.height = h * dpr;
+        canvas.style.width  = w + 'px';
+        canvas.style.height = h + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        var count = Math.min(70, Math.round((w * h) / 22000));
+        motes = [];
+        for (var i = 0; i < count; i++) motes.push(spawn(false));
+      }
+
+      var timer;
+      window.addEventListener('resize', function () {
+        clearTimeout(timer);
+        timer = setTimeout(resize, 200);
+      });
+      resize();
+
+      function frame(t) {
+        ctx.clearRect(0, 0, w, h);
+        for (var i = 0; i < motes.length; i++) {
+          var p = motes[i];
+          p.y -= p.vy;
+          var x = p.x + Math.sin(t * 0.0004 * p.sway + p.phase) * 18;
+
+          var edge = Math.min(1, p.y / (h * 0.28));
+          ctx.globalAlpha = p.alpha * Math.max(0, edge);
+          ctx.drawImage(p.sprite, x - p.r, p.y - p.r, p.r * 2, p.r * 2);
+
+          if (p.y < -p.r) motes[i] = spawn(true);
+        }
+        ctx.globalAlpha = 1;
+        requestAnimationFrame(frame);
+      }
+
+      canvas.classList.add('on');
+      if (reduced) { frame(0); } else { requestAnimationFrame(frame); }
+    }
+
+    document.getElementById('yes').addEventListener('click', function () {
+      panelAsk.classList.remove('on');
+      document.body.classList.add('bloom');
+      document.getElementById('ring').classList.add('go');
+      startMotes();
+
+      setTimeout(function () { panelYes.classList.add('on'); show('y1'); }, 1600);
+      setTimeout(function () { show('yNext'); }, 4200);
+    });
+
+    document.getElementById('maybe').addEventListener('click', function () {
+      panelAsk.classList.remove('on');
+
+      setTimeout(function () { panelMaybe.classList.add('on'); show('m1'); },  800);
+      setTimeout(function () { show('m2'); },                                 2600);
+      setTimeout(function () { show('m3'); },                                 5200);
+      setTimeout(function () { show('mNext'); },                              7600);
+    });
+  });
+  </script>
+</body>
+</html>
